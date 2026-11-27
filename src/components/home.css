@@ -1,0 +1,95 @@
+.inicio-tienda .seccion-carrusel {
+  padding-block: clamp(1rem, 3vw, 2rem) 0;
+}
+
+.inicio-tienda .carrusel-home {
+  border: 1px solid #205065;
+  border-radius: 1.25rem;
+}
+
+.inicio-tienda .banner-carrusel {
+  display: block;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+}
+
+.inicio-tienda .carousel-item:hover .banner-carrusel {
+  transform: none;
+}
+
+.inicio-accesos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-block: 1.15rem 2rem;
+}
+
+.inicio-acceso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 46px;
+  padding: .55rem 1.25rem;
+  border: 1px solid #257088;
+  border-radius: .65rem;
+  background: #0e2636;
+  color: #e9fbff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+
+.inicio-acceso-principal {
+  background: #46e2f5;
+  color: #061926;
+}
+
+.inicio-acceso:hover {
+  background: #86effb;
+  color: #061926;
+  border-color: #86effb;
+}
+
+.inicio-tienda :is(a, button):focus-visible {
+  outline: 3px solid #a0f6ff;
+  outline-offset: 3px;
+}
+
+.inicio-tienda .carousel :is(a, button):focus-visible {
+  outline-offset: -4px;
+}
+
+.inicio-tienda .beneficio {
+  height: 100%;
+  transition: border-color .22s, box-shadow .22s;
+}
+
+.inicio-tienda .beneficio:hover {
+  border-color: #2a9aaf;
+  box-shadow: 0 8px 24px #00151f75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inicio-entrada {
+    animation: entrar-inicio .42s ease-out both;
+  }
+}
+
+@keyframes entrar-inicio {
+  from { opacity: .78; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 575px) {
+  .inicio-acceso {
+    flex: 1 1 10rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio-tienda :is(.inicio-acceso, .beneficio, .banner-carrusel, .carousel-item) {
+    transition: none;
+  }
+}

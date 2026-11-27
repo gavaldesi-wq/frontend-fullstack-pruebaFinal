@@ -1,0 +1,44 @@
+.armador-etiqueta {color:#00a9cd;font-weight:800;letter-spacing:.1em;font-size:.8rem}
+.armador-panel {background:#fff;border:1px solid #dbe3ec;border-radius:16px;padding:24px;height:100%;box-shadow:0 6px 25px #141e3220}
+.armador-panel h2 {font-size:1.25rem;font-weight:750;margin-bottom:18px}
+.armador-campo {margin-bottom:16px}
+.armador-campo label {font-weight:650;margin-bottom:6px;display:block}
+.armador-campo select {max-width:100%;font-size:.9rem}
+.armador-vista {background:linear-gradient(140deg,#0b172a,#1c3049);border-radius:15px;padding:26px 10px;display:flex;justify-content:center}
+.pc-chasis {position:relative;width:270px;height:375px;border:10px solid #8793a7;border-radius:18px;background:#263448;box-shadow:inset 0 0 0 6px #101b2f,14px 14px 35px #0005}
+.pc-placa {position:absolute;top:22px;left:25px;width:185px;height:255px;border:3px solid #596275;border-radius:7px;background:repeating-linear-gradient(45deg,#243141,#243141 12px,#2b3c50 12px,#2b3c50 14px)}
+.pc-placa.activo {border-color:#1fbcd7;box-shadow:0 0 12px #1fbcd766}
+.pc-cpu {position:absolute;top:35px;left:20px;width:77px;height:67px;border:3px solid #65758a;display:grid;place-items:center;color:#9babbd;font-weight:800}
+.pc-ram {position:absolute;top:25px;right:21px;writing-mode:vertical-rl;padding:10px 7px;color:#9babbd;border:2px solid #65758a;font-size:11px}
+.pc-ssd {position:absolute;top:126px;left:20px;width:53px;height:26px;border:2px solid #65758a;text-align:center;color:#9babbd;font-size:11px}
+.pc-gpu {position:absolute;left:15px;top:169px;width:170px;height:50px;border:4px solid #65758a;border-radius:5px;display:grid;place-items:center;color:#9babbd;font-weight:700}
+.pc-cooler {position:absolute;top:47px;left:45px;border:3px dashed #65758a;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;color:#9babbd}
+.pc-fuente {position:absolute;bottom:15px;left:20px;width:108px;height:50px;border:3px solid #65758a;border-radius:5px;display:grid;place-items:center;color:#9babbd;font-size:12px}
+.pc-chasis .activo {background:#164b62!important;border-color:#2be0ef!important;color:#e7fcff!important;box-shadow:0 0 12px #00ecff66}
+.pc-indicador {position:absolute;bottom:20px;right:8px;width:85px;text-align:center;color:#a5b2c3;font-size:9px}
+.armador-total {display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid #dbe3ec;padding:16px 0}
+.armador-total strong {font-size:1.4rem;color:#0a7d9b}
+.armador-info {color:#64748b;margin-top:12px}
+@media(max-width:480px) {.armador-panel{padding:16px}.armador-total{flex-direction:column;align-items:flex-start}}
+
+
+
+.armador-panel {
+    color: #172033;
+}
+
+.armador-panel h2 {
+    color: #14273b;
+}
+
+.armador-campo label {
+    color: #29384a;
+}
+
+.armador-total span {
+    color: #29384a;
+}
+
+.armador-panel .text-secondary {
+    color: #556476 !important;
+}
