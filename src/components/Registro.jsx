@@ -14,6 +14,26 @@ import {
 
 
 
+
+const COMUNAS_POR_REGION = {
+  "Arica y Parinacota": "Arica|Camarones|General Lagos|Putre".split("|"),
+  "Tarapacá": "Alto Hospicio|Camiña|Colchane|Huara|Iquique|Pica|Pozo Almonte".split("|"),
+  "Antofagasta": "Antofagasta|Calama|María Elena|Mejillones|Ollagüe|San Pedro de Atacama|Sierra Gorda|Taltal|Tocopilla".split("|"),
+  "Atacama": "Alto del Carmen|Caldera|Chañaral|Copiapó|Diego de Almagro|Freirina|Huasco|Tierra Amarilla|Vallenar".split("|"),
+  "Coquimbo": "Andacollo|Canela|Combarbalá|Coquimbo|Illapel|La Higuera|La Serena|Los Vilos|Monte Patria|Ovalle|Paihuano|Punitaqui|Río Hurtado|Salamanca|Vicuña".split("|"),
+  "Valparaíso": "Algarrobo|Cabildo|Calle Larga|Cartagena|Casablanca|Catemu|Concón|El Quisco|El Tabo|Hijuelas|Isla de Pascua|Juan Fernández|La Calera|La Cruz|La Ligua|Limache|Llaillay|Los Andes|Nogales|Olmué|Panquehue|Papudo|Petorca|Puchuncaví|Putaendo|Quillota|Quilpué|Quintero|Rinconada|San Antonio|San Esteban|San Felipe|Santa María|Santo Domingo|Valparaíso|Villa Alemana|Viña del Mar|Zapallar".split("|"),
+  "Región Metropolitana": "Alhué|Buin|Calera de Tango|Cerrillos|Cerro Navia|Colina|Conchalí|Curacaví|El Bosque|El Monte|Estación Central|Huechuraba|Independencia|Isla de Maipo|La Cisterna|La Florida|La Granja|La Pintana|La Reina|Lampa|Las Condes|Lo Barnechea|Lo Espejo|Lo Prado|Macul|Maipú|María Pinto|Melipilla|Ñuñoa|Padre Hurtado|Paine|Pedro Aguirre Cerda|Peñaflor|Peñalolén|Pirque|Providencia|Pudahuel|Puente Alto|Quilicura|Quinta Normal|Recoleta|Renca|San Bernardo|San Joaquín|San José de Maipo|San Miguel|San Pedro|San Ramón|Santiago|Talagante|Tiltil|Vitacura".split("|"),
+  "O'Higgins": "Chépica|Chimbarongo|Codegua|Coinco|Coltauco|Doñihue|Graneros|La Estrella|Las Cabras|Litueche|Lolol|Machalí|Malloa|Marchihue|Mostazal|Nancagua|Navidad|Olivar|Palmilla|Paredones|Peralillo|Peumo|Pichidegua|Pichilemu|Placilla|Pumanque|Quinta de Tilcoco|Rancagua|Rengo|Requínoa|San Fernando|Santa Cruz|San Vicente".split("|"),
+  "Maule": "Cauquenes|Chanco|Colbún|Constitución|Curepto|Curicó|Empedrado|Hualañé|Licantén|Linares|Longaví|Maule|Molina|Parral|Pelarco|Pelluhue|Pencahue|Rauco|Retiro|Río Claro|Romeral|Sagrada Familia|San Clemente|San Javier|San Rafael|Talca|Teno|Vichuquén|Villa Alegre|Yerbas Buenas".split("|"),
+  "Ñuble": "Bulnes|Chillán|Chillán Viejo|Cobquecura|Coelemu|Coihueco|El Carmen|Ninhue|Ñiquén|Pemuco|Pinto|Portezuelo|Quillón|Quirihue|Ránquil|San Carlos|San Fabián|San Ignacio|San Nicolás|Treguaco|Yungay".split("|"),
+  "Biobío": "Alto Biobío|Antuco|Arauco|Cabrero|Cañete|Chiguayante|Concepción|Contulmo|Coronel|Curanilahue|Florida|Hualpén|Hualqui|Laja|Lebu|Los Álamos|Los Ángeles|Lota|Mulchén|Nacimiento|Negrete|Penco|Quilaco|Quilleco|San Pedro de la Paz|San Rosendo|Santa Bárbara|Santa Juana|Talcahuano|Tirúa|Tomé|Tucapel|Yumbel".split("|"),
+  "La Araucanía": "Angol|Carahue|Cholchol|Collipulli|Cunco|Curacautín|Curarrehue|Ercilla|Freire|Galvarino|Gorbea|Lautaro|Loncoche|Lonquimay|Los Sauces|Lumaco|Melipeuco|Nueva Imperial|Padre Las Casas|Perquenco|Pitrufquén|Pucón|Purén|Renaico|Saavedra|Temuco|Teodoro Schmidt|Toltén|Traiguén|Victoria|Vilcún|Villarrica".split("|"),
+  "Los Ríos": "Corral|Futrono|Lago Ranco|Lanco|La Unión|Los Lagos|Máfil|Mariquina|Paillaco|Panguipulli|Río Bueno|Valdivia".split("|"),
+  "Los Lagos": "Ancud|Calbuco|Castro|Chaitén|Chonchi|Cochamó|Curaco de Vélez|Dalcahue|Fresia|Frutillar|Futaleufú|Hualaihué|Llanquihue|Los Muermos|Maullín|Osorno|Palena|Puerto Montt|Puerto Octay|Puerto Varas|Puqueldón|Purranque|Puyehue|Queilén|Quellón|Quemchi|Quinchao|Río Negro|San Juan de la Costa|San Pablo".split("|"),
+  "Aysén": "Aysén|Chile Chico|Cisnes|Cochrane|Coyhaique|Guaitecas|Lago Verde|O'Higgins|Río Ibáñez|Tortel".split("|"),
+  "Magallanes": "Antártica|Cabo de Hornos|Laguna Blanca|Natales|Porvenir|Primavera|Punta Arenas|Río Verde|San Gregorio|Timaukel|Torres del Paine".split("|"),
+};
+
 function Registro() {
 
   const [formulario, setFormulario] = useState({
@@ -42,14 +62,15 @@ function Registro() {
     ["Un carácter especial", /[^\p{L}\p{N}\s]/u.test(formulario.contrasena)],
     ["Máximo 72 caracteres", formulario.contrasena.length <= 72],
   ];
+  const comunasDisponibles = COMUNAS_POR_REGION[formulario.region] || [];
   const validez = {
     nombre: validarNombre(formulario.nombre) && (formulario.nombre.trim().length <= 50),
     apellidos: validarNombre(formulario.apellidos) && formulario.apellidos.trim().length <= 100,
     rut: validarRut(formulario.rut),
     correo: validarCorreo(formulario.correo) && (formulario.correo.length <= 100),
     telefono: validarTelefono(formulario.telefono),
-    region: validarTexto(formulario.region, 2),
-    ciudad: validarTexto(formulario.ciudad, 2),
+    region: comunasDisponibles.length > 0,
+    ciudad: comunasDisponibles.includes(formulario.ciudad),
     direccion: validarTexto(formulario.direccion, 5),
     contrasena: validarPassword(formulario.contrasena) && (formulario.contrasena.length <= 72),
     confirmarContrasena: Boolean(formulario.confirmarContrasena) && formulario.confirmarContrasena === formulario.contrasena,
@@ -72,10 +93,14 @@ function Registro() {
   function manejarCambio(evento) {
     const { name, value } = evento.target;
 
-    setFormulario({
-      ...formulario,
-      [name]: value
-    });
+    setFormulario((actual) => ({
+      ...actual,
+      [name]: value,
+      ...(name === "region" && value !== actual.region ? { ciudad: "" } : {})
+    }));
+    if (name === "region") {
+      setRevisados((actual) => ({ ...actual, ciudad: false }));
+    }
   }
 
   async function manejarEnvio(evento) {
@@ -130,13 +155,13 @@ function Registro() {
       return;
     }
 
-    if (!validarTexto(formulario.region, 2)) {
+    if (!validez.region) {
       setError("La región ingresada no es válida.");
       return;
     }
 
-    if (!validarTexto(formulario.ciudad, 2)) {
-      setError("La ciudad ingresada no es válida.");
+    if (!validez.ciudad) {
+      setError("Selecciona una comuna de la región elegida.");
       return;
     }
 
@@ -333,18 +358,22 @@ function Registro() {
                 </div>
 
                 <div className="campo-registro">
-                  <label htmlFor="registro-ciudad">Ciudad</label>
-
-                  <input
-                    type="text"
+                  <label htmlFor="registro-ciudad">Comuna / ciudad</label>
+                  <select
                     name="ciudad"
                     id="registro-ciudad"
                     autoComplete="address-level2"
                     {...estadoCampo("ciudad")}
-                    placeholder="Santiago"
+                    className="form-select input-registro"
                     value={formulario.ciudad}
                     onChange={manejarCambio}
-                  />
+                    disabled={!formulario.region}
+                  >
+                    <option value="">{formulario.region ? "Selecciona una comuna" : "Primero selecciona una región"}</option>
+                    {comunasDisponibles.map((comuna) => (
+                      <option key={comuna} value={comuna}>{comuna}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="campo-registro campo-registro-completo">
