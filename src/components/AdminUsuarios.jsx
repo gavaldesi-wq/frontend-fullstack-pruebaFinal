@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import AdminMenu from "./AdminMenu";
 
 import { obtenerUsuarios, actualizarUsuario, eliminarUsuario, normalizarUsuario } from "../api/cliente";
 
@@ -105,8 +105,9 @@ function AdminUsuarios() {
   }
 
   return (
-    <main className="adminx">
+    <main className="adminx admin-modern">
       <div className="container">
+        <AdminMenu />
         <div className="adminx-header">
           <div>
             <span className="adminx-kicker">PC-SHOP ADMIN</span>
@@ -114,10 +115,7 @@ function AdminUsuarios() {
             <p>Edita datos básicos y gestiona las cuentas registradas.</p>
           </div>
 
-          <div className="adminx-header-links">
-            <Link to="/admin" className="adminx-link-principal">Productos</Link>
-            <Link to="/" className="adminx-link-secundario">Ver tienda</Link>
-          </div>
+
         </div>
 
         {idEditando !== null && (

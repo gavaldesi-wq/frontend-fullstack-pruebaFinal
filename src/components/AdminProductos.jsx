@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import AdminMenu from "./AdminMenu";
 import { api, obtenerProductos, guardarProducto, borrarProducto, obtenerCategorias, subirImagen } from "../api/cliente";
 import EditorDescripcion from "./EditorDescripcion";
 import { descripcionComoHTML, LIMITE_DESCRIPCION } from "../js/descripcionEnriquecida";
@@ -11,6 +12,12 @@ const formularioVacio = {
   descripcionLarga: "", especificacionesTexto: ""
 };
 function AdminProductos() {
+  const [params, setParams] = useSearchParams();
+  const seccion = params.get("seccion") || "productos";
+  const mostrarFormulario = seccion === "nuevo" || seccion === "editar";
+  const [busqueda, setBusqueda] = useState("");
+  const [filtro, setFiltro] = useState("");
+  const [pagina, setPagina] = useState(1);
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [idEditando, setIdEditando] = useState(null);
@@ -48,7 +55,7 @@ function AdminProductos() {
     setFormulario(formularioVacio);setIdEditando(null);setErrores({});
     setImagenArchivo(null);setPreview(null);
   }
-  function manejarEdicion(producto) {
+  function manejarEdicion(producto, navegar = true) {
     setIdEditando(producto.id);
     setFormulario({
       codigo: producto.codigo || "", nombre: producto.nombre || "", categoria: producto.categoria || "",
@@ -60,8 +67,20 @@ function AdminProductos() {
       especificacionesTexto: Object.entries(producto.especificaciones || {}).map(([k, v]) => `${k}=${v}`).join("\n")
     });
     setImagenArchivo(null);setPreview(null);setErrores({});setMensaje("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (navegar) setParams({ seccion: "editar", id: String(producto.id) });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
+  useEffect(() => {
+    if (seccion === "editar") {
+      const producto = productos.find(p => String(p.id) === params.get("id"));
+      if (producto && producto.id !== idEditando) manejarEdicion(producto, false);
+    } else if (idEditando !== null || seccion === "nuevo") {
+      limpiarFormulario();
+    }
+  // Synchronize the form only when navigating or loading the product list.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seccion, params.get("id"), productos]);
+
   async function manejarRegistro(evento) {
     evento.preventDefault();setMensaje("");
     const errs = validarProducto({ ...formulario, id: idEditando }, productos);
@@ -93,7 +112,7 @@ function AdminProductos() {
     try {
       const guardado = await guardarProducto(payload, idEditando);
       if (imagenArchivo) await subirImagen(guardado.id, imagenArchivo);
-      await cargar();limpiarFormulario();setMensaje("Producto guardado correctamente en MySQL.");
+      await cargar();limpiarFormulario();setParams({});setMensaje("Producto guardado correctamente en MySQL.");
     } catch(e) { setMensaje(e.message); }
     finally { setOcupado(false); }
   }
@@ -121,23 +140,28 @@ function AdminProductos() {
   }
   const obtenerEstado = p => Number(p.stock) === 0 ? "Sin stock" : Number(p.stock) <= Number(p.stockCritico) ? "Stock crítico" : "Disponible";
 
-  return (
-    <main className="adminx">
-      <div className="container">
-        <div className="adminx-header">
-          <div>
-            <span className="adminx-kicker">PC-SHOP ADMIN</span>
-            <h1>Administración de productos</h1>
-            <p>Gestiona el catálogo que se muestra en la tienda pública.</p>
-          </div>
+  const filtrados = productos.filter(p => (!filtro || p.categoria === filtro) &&
+    [p.nombre, p.codigo, p.marca, p.modelo].some(v => String(v ?? "").toLowerCase().includes(busqueda.trim().toLowerCase())));
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / 10));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const visibles = filtrados.slice((paginaActual - 1) * 10, paginaActual * 10);
 
+  return (
+    <main className="adminx admin-modern">
+      <div className="container">
+        <AdminMenu />
+        <div className="adminx-header">
+          <div><span className="adminx-kicker">GESTIÓN DE CATÁLOGO</span>
+            <h1>{mostrarFormulario ? (seccion === "editar" ? "Editar producto" : "Nuevo producto") : seccion === "categorias" ? "Categorías" : "Productos"}</h1>
+            <p>{mostrarFormulario ? "Completa la ficha del producto." : seccion === "categorias" ? "Organiza las familias del catálogo." : "Consulta y administra el inventario de la tienda."}</p>
+          </div>
           <div className="adminx-header-links">
-            <Link to="/" className="adminx-link-secundario">Ver tienda</Link>
-            <Link to="/admin/usuarios" className="adminx-link-principal">Usuarios</Link>
-            <Link to="/admin/boletas" className="adminx-link-principal">Boletas</Link>
+            {mostrarFormulario ? <Link to="/admin" className="adminx-link-secundario">← Volver a productos</Link> : <Link to="/admin?seccion=nuevo" className="adminx-link-principal">+ Nuevo producto</Link>}
           </div>
         </div>
-
+        {mensaje && <p className="adminx-mensaje admin-notice" role="status">{mensaje}</p>}
+        {mostrarFormulario && seccion === "editar" && idEditando === null && <p className="adminx-mensaje">Buscando producto para editar…</p>}
+        {mostrarFormulario && (seccion !== "editar" || idEditando !== null) && (
         <section className="adminx-panel">
           <div className="adminx-panel-titulo">
             <div>
@@ -150,7 +174,6 @@ function AdminProductos() {
             {[
               ["codigo", "Código", "text"],
               ["nombre", "Nombre", "text"],
-              ["categoria", "Categoría", "text"],
               ["marca", "Marca", "text"],
               ["modelo", "Modelo", "text"],
               ["precio", "Precio", "number"],
@@ -226,25 +249,30 @@ function AdminProductos() {
               </button>
 
               {idEditando !== null && (
-                <button type="button" className="adminx-btn-secondary" onClick={limpiarFormulario}>
+                <button type="button" className="adminx-btn-secondary" onClick={() => { limpiarFormulario(); setParams({}); }}>
                   Cancelar edición
                 </button>
               )}
             </div>
           </form>
 
-          {mensaje && <p className="adminx-mensaje" role="status">{mensaje}</p>}
-        </section>
+        </section>)}
 
-        <section className="adminx-panel">
+        {seccion === "categorias" && <section className="adminx-panel">
           <div className="adminx-panel-titulo"><h2>Categorías</h2></div>
           <form onSubmit={crearCategoria} className="row g-2 mb-3">
             <div className="col-md-3"><input required pattern="[A-Z0-9_]{2,35}" className="adminx-input" placeholder="Código (ej. RED)" value={categoriaNueva.codigo} onChange={e=>setCategoriaNueva(x=>({...x,codigo:e.target.value.toUpperCase()}))} /></div>
             <div className="col-md-5"><input required className="adminx-input" placeholder="Nombre de categoría" value={categoriaNueva.nombre} onChange={e=>setCategoriaNueva(x=>({...x,nombre:e.target.value}))} /></div>
             <div className="col-md-4"><button className="adminx-btn-primary" type="submit">Agregar categoría</button></div>
           </form>
-          <div className="d-flex flex-wrap gap-2">{categorias.map(c=><span className="border rounded p-2" key={c.id}>{c.nombre} <button className="btn btn-sm btn-link" onClick={()=>renombrarCategoria(c)} type="button">Editar</button> <button className="btn btn-sm btn-link text-danger" onClick={()=>eliminarCategoria(c.id)} type="button">Eliminar</button></span>)}</div>
-        </section>
+          <div className="d-flex flex-wrap gap-2">{categorias.map(c=><span className="admin-category" key={c.id}>{c.nombre} <button className="btn btn-sm btn-link" onClick={()=>renombrarCategoria(c)} type="button">Editar</button> <button className="btn btn-sm btn-link text-danger" onClick={()=>eliminarCategoria(c.id)} type="button">Eliminar</button></span>)}</div>
+        </section>}
+        {!mostrarFormulario && seccion !== "categorias" && <>
+          <div className="admin-stat-grid">
+            <div><span>Productos registrados</span><strong>{productos.length}</strong></div>
+            <div><span>Stock crítico</span><strong>{productos.filter(p => p.stock > 0 && p.stock <= p.stockCritico).length}</strong></div>
+            <div><span>Sin stock</span><strong>{productos.filter(p => Number(p.stock) === 0).length}</strong></div>
+          </div>
         <section className="adminx-panel">
           <div className="adminx-panel-titulo adminx-panel-titulo-fila">
             <div>
@@ -253,6 +281,12 @@ function AdminProductos() {
             </div>
           </div>
 
+          <div className="admin-filters">
+            <input className="adminx-input" aria-label="Buscar productos" placeholder="Buscar por nombre, código o marca…" value={busqueda} onChange={e => { setBusqueda(e.target.value); setPagina(1); }} />
+            <select className="adminx-input" aria-label="Filtrar categoría" value={filtro} onChange={e => { setFiltro(e.target.value); setPagina(1); }}>
+              <option value="">Todas las categorías</option>{categorias.map(c => <option key={c.id} value={c.nombre}>{c.nombre}</option>)}
+            </select>
+          </div>
           <div className="table-responsive adminx-tabla-wrap">
             <table className="table adminx-tabla align-middle mb-0">
               <thead>
@@ -267,10 +301,10 @@ function AdminProductos() {
                 </tr>
               </thead>
               <tbody>
-                {productos.map((producto) => (
+                {visibles.map((producto) => (
                   <tr key={producto.id}>
                     <td>{producto.id}</td>
-                    <td>{producto.nombre}</td>
+                    <td><strong>{producto.nombre}</strong><small className="admin-product-code">{producto.codigo}</small></td>
                     <td>{producto.categoria}</td>
                     <td>${Number(producto.precio).toLocaleString("es-CL")}</td>
                     <td>{producto.stock} (crítico ≤ {producto.stockCritico})</td>
@@ -287,10 +321,15 @@ function AdminProductos() {
                     </td>
                   </tr>
                 ))}
+                {visibles.length === 0 && <tr><td colSpan={7}>No hay productos que coincidan.</td></tr>}
               </tbody>
             </table>
           </div>
-        </section>
+          <div className="admin-pagination">
+            <span>{filtrados.length} resultados · Página {paginaActual} de {totalPaginas}</span>
+            <div><button type="button" className="adminx-btn-secondary" disabled={paginaActual <= 1} onClick={() => setPagina(paginaActual - 1)}>Anterior</button> <button type="button" className="adminx-btn-secondary" disabled={paginaActual >= totalPaginas} onClick={() => setPagina(paginaActual + 1)}>Siguiente</button></div>
+          </div>
+        </section></>}
       </div>
     </main>
   );
